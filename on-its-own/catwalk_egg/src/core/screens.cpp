@@ -380,12 +380,12 @@ uint16_t frameAt(const LunaSprite& s, uint32_t t, Next& next) {
   return s.frame_count - 1;
 }
 
-void grouped(uint32_t n, char* out, size_t len) {  // 1284 -> "1,284"
+void grouped(Language language, uint32_t n, char* out, size_t len) {
   char digits[12];
   int d = snprintf(digits, sizeof(digits), "%lu", static_cast<unsigned long>(n));
   size_t o = 0;
   for (int i = 0; i < d && o + 1 < len; i++) {
-    if (i && (d - i) % 3 == 0 && o + 2 < len) out[o++] = ',';
+    if (i && (d - i) % 3 == 0 && o + 2 < len) out[o++] = language == Language::German ? '.' : ',';
     out[o++] = digits[i];
   }
   out[o] = '\0';
@@ -587,8 +587,8 @@ void bowl(Canvas& c, const Theme& th, int x, int y, uint32_t steps, uint32_t goa
 // "6,240 / 10,000" by the bowl.
 void stepsLine(Canvas& c, const Theme& th, uint32_t steps, uint32_t goal) {
   char now[12], target[12], line[28];
-  grouped(std::min<uint32_t>(steps, 99999), now, sizeof(now));
-  grouped(goal, target, sizeof(target));
+  grouped(c.language(), std::min<uint32_t>(steps, 99999), now, sizeof(now));
+  grouped(c.language(), goal, target, sizeof(target));
   snprintf(line, sizeof(line), "%s / %s", now, target);
   int w = c.measureText(kSmall, 2, line) + 22;
   int x = W / 2 - w / 2;
@@ -832,6 +832,7 @@ void drawFed(Canvas& c, const ScreenState& s, const ScreenStyle& st, uint32_t t,
   c.text(kSmall, 2, 224 - nw - 8, 236, "STREAK", th.dim, Align::Right);
   // The steps are on the ground line above; the bar adds how far, and when he was fed.
   snprintf(text, sizeof(text), "%.1f", shownDistance(v.todayM, st));
+  if (c.language() == Language::German) std::replace(text, text + strlen(text), '.', ',');
   int dw = c.text(kBig, 2, 16, 264, text, th.text);
   c.text(kSmall, 2, 16 + dw + 6, 264, unit(st), th.dim);
   if (v.fedAtS >= 0) {
@@ -989,7 +990,7 @@ void row(Canvas& c, const Theme& th, int i, int top, const char* key, const char
 // A number centred with its unit after it, in the big font at 3x, or 2x when that won't fit.
 void stepNumber(Canvas& c, const Theme& th, uint32_t n, const char* unitText, int y) {
   char s[16];
-  grouped(n, s, sizeof(s));
+  grouped(c.language(), n, s, sizeof(s));
   int size = c.measureText(kBig, 3, s) + 8 + c.measureText(kSmall, 2, unitText) <= W - 16 ? 3 : 2;
   int bw = c.measureText(kBig, size, s), uw = c.measureText(kSmall, 2, unitText);
   int x = W / 2 - (bw + 8 + uw) / 2;
@@ -1028,7 +1029,8 @@ void drawStepWeek(Canvas& c, const Theme& th, const StatsView& v, const char* me
   if (v.weekday >= 0) {
     static const char* const en[] = {"S", "M", "T", "W", "T", "F", "S"};
     static const char* const sk[] = {"NE", "PO", "UT", "ST", "ŠT", "PI", "SO"};
-    const auto* letters = c.language() == Language::Slovak ? sk : en;
+    static const char* const de[] = {"SO", "MO", "DI", "MI", "DO", "FR", "SA"};
+    const auto* letters = c.language() == Language::Slovak ? sk : c.language() == Language::German ? de : en;
     for (int i = 0; i < n; i++) {
       const char* letter = letters[(v.weekday - (n - 1 - i) + 7 * n) % 7];
       c.text(kSmall, 2, x0 + i * (bwid + gap) + bwid / 2, 176, letter, i == n - 1 ? th.hi : th.dim, Align::Center);
@@ -1045,7 +1047,7 @@ void drawStepWeek(Canvas& c, const Theme& th, const StatsView& v, const char* me
 void drawStepAllTime(Canvas& c, const Theme& th, const StatsView& v, const ScreenStyle& st, const char* met) {
   c.text(kSmall, 2, W / 2, 22, "ALL TIME", th.dim, Align::Center);
   char s[24], key[16];
-  grouped(v.totalSteps, s, sizeof(s));
+  grouped(c.language(), v.totalSteps, s, sizeof(s));
   c.text(kBig, 3, W / 2, 56, s, th.text, Align::Center);
   c.text(kSmall, 2, W / 2, 76, "STEPS", th.dim, Align::Center);
   int i = 0;
@@ -1056,11 +1058,11 @@ void drawStepAllTime(Canvas& c, const Theme& th, const StatsView& v, const Scree
     snprintf(s, sizeof(s), "%lu", static_cast<unsigned long>(v.bestStreak));
     row(c, th, i++, 108, "BEST STREAK", s, th.hi);
   }
-  grouped(v.daysCounted ? static_cast<uint32_t>(floor(static_cast<double>(v.totalSteps) / v.daysCounted + 0.5)) : 0, s,
+  grouped(c.language(), v.daysCounted ? static_cast<uint32_t>(floor(static_cast<double>(v.totalSteps) / v.daysCounted + 0.5)) : 0, s,
           sizeof(s));
   row(c, th, i++, 108, "A DAY", s);
   char d[16];
-  grouped(static_cast<uint32_t>(floor(shownDistance(v.totalM, st) + 0.5)), d, sizeof(d));
+  grouped(c.language(), static_cast<uint32_t>(floor(shownDistance(v.totalM, st) + 0.5)), d, sizeof(d));
   snprintf(s, sizeof(s), "%s %s", d, unit(st));
   row(c, th, i++, 108, "DISTANCE", s);
 }
@@ -1119,7 +1121,7 @@ void drawInfo(Canvas& c, const ScreenState& s, const ScreenStyle& st, uint32_t t
     }
     row(c, th, i++, 80, "CAT'S AGE", value);
   }
-  grouped(v.totalSteps, value, sizeof(value));
+  grouped(c.language(), v.totalSteps, value, sizeof(value));
   row(c, th, i++, 80, "STEPS", value);
   row(c, th, i++, 80, "FIRMWARE", v.firmware ? v.firmware : "");
   // RESET EGG once there is a cat to reset; an unhatched egg can choose its localization.

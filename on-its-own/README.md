@@ -13,11 +13,15 @@ Wi-Fi is in [`../with-the-app`](../with-the-app). An egg moved from one to the o
 a new egg with a new cat.
 
 MENU's NEXT key opens a second page of yellow settings tiles (also accessible from INFO before
-hatching). Tap LANGUAGE to switch between English (default) and Slovak (Slovenčina), and TIME FMT
-to switch independently between 12-hour AM/PM (default) and 24-hour time. PREV returns to page one.
-Both preferences are saved in flash and do not reset the cat. The clock format applies to the home
-clock, reminder times, feeding time and the time-setting screen.
-Slovak also uses DD/MM/YYYY in the date editor; English keeps the original month/day/year order.
+hatching). Tap LANGUAGE to go through English, Slovak (Slovenčina) and German (Deutsch), and TIME FMT
+to switch independently between 12-hour AM/PM and 24-hour time. PREV returns to page one. Both
+preferences are saved in flash and do not reset the cat. The clock format applies to the home clock,
+reminder times, feeding time and the time-setting screen.
+
+A new egg starts in German, with kilometres, centimetres and a 24-hour clock (`device_config.h`).
+Slovak and German put the day first in the date editor; English keeps the original month/day/year
+order. German writes 10.000 and 3,4 km. In German the clock also changes to summer time and back by
+itself, by the EU's rule; in the other languages it is changed by hand.
 
 ## The hardware
 

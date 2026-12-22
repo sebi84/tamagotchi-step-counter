@@ -65,6 +65,7 @@ void App::begin(uint32_t nowMs, bool pwrHeldAtBoot, bool usbAtBoot) {
   charge_.begin(usbAtBoot);  // before the first screen, which shows it
   level_.clear();
   if (hatched()) {
+    keepSummerTime();
     startCounting(nowMs);
     loadCat(nowMs);
     if (!d_.clock.valid()) {
@@ -575,9 +576,29 @@ void App::applyStyle() {
 void App::setLanguage(Language language, uint32_t nowMs) {
   if (config_.language == language) return;
   config_.language = language;
+  noteSummerTime();
   d_.storage.saveConfig(config_);
   applyStyle();
   render(nowMs);
+}
+
+// The clock reads right as it is: whether that is summer time. In October's hour that comes twice,
+// the first.
+void App::noteSummerTime() {
+  if (d_.clock.valid()) config_.summerTime = euSummerTime(d_.clock.nowUtc() - 3600);
+}
+
+// In German the clock goes on an hour in March and back in October by itself, also when the egg was
+// off over the change. Only once hatched: hatching asks for the time, and that is what it goes by.
+// ponytail: tied to German and Berlin's hours; make it a setting if another language wants it.
+void App::keepSummerTime() {
+  if (config_.language != Language::German || !hatched() || !d_.clock.valid()) return;
+  const uint32_t now = d_.clock.nowUtc(), winter = now - (config_.summerTime ? 3600 : 0);
+  const bool summer = euSummerTime(winter);
+  if (summer == config_.summerTime) return;
+  config_.summerTime = summer;
+  d_.clock.setUtc(winter + (summer ? 3600 : 0));
+  d_.storage.saveConfig(config_);
 }
 
 void App::setClock24(bool clock24, uint32_t nowMs) {
@@ -614,6 +635,7 @@ void App::startCounting(uint32_t nowMs) {
 // The steps counted since the last poll go into today's row; at midnight the day closes.
 void App::pollDay(uint32_t nowMs) {
   if (!counting_) return;
+  keepSummerTime();
   lastDayPollMs_ = nowMs;
   uint32_t raw = d_.steps.steps();
   uint32_t n = raw >= dayRaw_ ? raw - dayRaw_ : raw;  // the counter restarted from zero
@@ -791,7 +813,7 @@ void App::updateMenus(uint32_t nowMs, Event b, Event p, Key key) {
     else if (key == Key::Height) openSetup(SetupPage::Height, SetupFrom::Menu, nowMs);
     else if (key == Key::Clock) openSetup(SetupPage::Date, SetupFrom::Menu, nowMs);
   } else if (mode_ == Mode::Localization) {
-    if (key == Key::Language) setLanguage(config_.language == Language::English ? Language::Slovak : Language::English, nowMs);
+    if (key == Key::Language) setLanguage(static_cast<Language>((static_cast<int>(config_.language) + 1) % kLanguages), nowMs);
     else if (key == Key::ClockFormat) setClock24(!config_.clock24, nowMs);
   } else if (mode_ == Mode::Care) {
     if (key == Key::Feed) startFeed(nowMs);
@@ -1356,7 +1378,7 @@ void App::spinClock(Key key) {
   const int col = up ? static_cast<int>(key) - static_cast<int>(Key::Up0) : static_cast<int>(key) - static_cast<int>(Key::Down0);
   const int d = up ? 1 : -1;
   if (setupPage_ == SetupPage::Date) {
-    const int dayCol = config_.language == Language::Slovak ? 0 : 1;
+    const int dayCol = config_.language == Language::English ? 1 : 0;
     const int monthCol = 1 - dayCol;
     if (col == monthCol) month_ = static_cast<uint8_t>((month_ - 1 + 12 + d) % 12 + 1);
     else if (col == dayCol) day_ = static_cast<uint8_t>((day_ - 1 + daysIn(year_, month_) + d) % daysIn(year_, month_) + 1);
@@ -1391,6 +1413,8 @@ void App::saveClock() {
   const uint32_t epoch = epochFromCivil(c);
   pollDay(nowMs_);  // the steps so far go in before the clock moves
   d_.clock.setUtc(epoch);
+  noteSummerTime();
+  d_.storage.saveConfig(config_);
   d_.storage.saveLastTime(epoch);
   timeSavedMs_ = nowMs_;
   pollDay(nowMs_);  // steps counted with no clock now have a day

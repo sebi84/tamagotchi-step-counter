@@ -1,4 +1,4 @@
-// Slovak display strings; keep keys sorted for binary search.
+// Slovak and German display strings; keep keys sorted for binary search.
 // English keys are the original screen text, not saved IDs.
 #include "localization.h"
 
@@ -8,7 +8,7 @@
 namespace luna {
 namespace {
 
-struct Translation { const char* en; const char* sk; };
+struct Translation { const char* en; const char* text; };
 constexpr Translation kSlovak[] = {
     {"%d OF %d FOUND", "NÁJDENÉ %d Z %d"},
     {"%d OF %u", "%d Z %u"},
@@ -242,14 +242,282 @@ constexpr Translation kSlovak[] = {
     {"YUM!", "MŇAM!"},
 };
 
+constexpr Translation kGerman[] = {
+    {"%d OF %d FOUND", "%d VON %d GEFUNDEN"},
+    {"%d OF %u", "ALARM %d/%u"},
+    {"%d REROLLS LEFT", "NOCH %d VERSUCHE"},
+    {"%lu OF 7 %s", "%lu/7 %s"},
+    {"%s%s USED", "%s%s WEG"},
+    {"%s%s USED, %d LEFT", "%s%s WEG, NOCH %d"},
+    {"%u GOLD", "%u GOLD"},
+    {"%u LEFT", "NOCH %u"},
+    {"%u LEFT, %u GOLD", "%u + %u GOLD"},
+    {"%u TIMES", "%u ALARME"},
+    {"%u%% OF STEP GOAL", "%u%% VOM TAGESZIEL"},
+    {"+%u HEARTS IN %s", "+%u HERZEN: %s"},
+    {"+1 GOLD!", "+1 GOLD!"},
+    {"1 REROLL LEFT", "NOCH 1 VERSUCH"},
+    {"1 TIME", "1 ALARM"},
+    {"1,000", "1.000"},
+    {"7 DAYS", "7 TAGE"},
+    {"A %s TOY", "SPIELZEUG: %s"},
+    {"A BALL OF YARN!", "WOLLKNÄUEL!"},
+    {"A BONE!", "KNOCHEN!"},
+    {"A BOTTLE CAP!", "KRONKORKEN!"},
+    {"A BUTTERFLY!", "SCHMETTERLING!"},
+    {"A DAISY!", "GÄNSEBLÜMCHEN!"},
+    {"A DAY", "PRO TAG"},
+    {"A FEATHER!", "FEDER!"},
+    {"A HAIR TIE!", "HAARGUMMI!"},
+    {"A JINGLE BELL!", "GLÖCKCHEN!"},
+    {"A LEAF!", "BLATT!"},
+    {"A LOST SOCK!", "SOCKE!"},
+    {"A MITTEN!", "HANDSCHUH!"},
+    {"A PEN CAP!", "STIFTKAPPE!"},
+    {"A PINECONE!", "TANNENZAPFEN!"},
+    {"A RUBBER CHICKEN!", "GUMMIHUHN!"},
+    {"A SNEAKER!", "TURNSCHUH!"},
+    {"A SQUEAKY DUCK!", "QUIETSCHEENTE!"},
+    {"A STICK!", "STÖCKCHEN!"},
+    {"A TAP", "PRO TIPP"},
+    {"A TOY MOUSE!", "SPIELMAUS!"},
+    {"A WHOLE FISH!", "FISCH!"},
+    {"ACORN", "EICHEL"},
+    {"ADD", "NEU"},
+    {"AFTER THE WALK", "NACH DEM SPAZIERGANG"},
+    {"ALL CLEAN!", "ALLES SAUBER!"},
+    {"ALL TIME", "GESAMT"},
+    {"ALREADY ATE TODAY", "HEUTE SCHON SATT"},
+    {"ALREADY FETCHED TODAY", "HEUTE SCHON GEHOLT"},
+    {"ALREADY PLAYED TODAY", "HEUTE SCHON GESPIELT"},
+    {"AN ACORN!", "EICHEL!"},
+    {"AN EARBUD!", "OHRHÖRER!"},
+    {"AN OLD RECEIPT!", "KASSENBON!"},
+    {"ARE YOU SURE?", "WIRKLICH?"},
+    {"AUG", "AUG"},
+    {"BACK", "ZURÜCK"},
+    {"BALL", "BALL"},
+    {"BATTERY", "AKKU"},
+    {"BE GONE.", "IST DANN WEG."},
+    {"BELL", "GLÖCKCHEN"},
+    {"BEST STREAK", "BESTE SERIE"},
+    {"BLACK", "SCHWARZ"},
+    {"BLUE", "BLAU"},
+    {"BONE", "KNOCHEN"},
+    {"BRING IT BACK 3 TIMES", "3-MAL HOLEN LASSEN"},
+    {"BUTTERFLY", "FALTER"},
+    {"CAP", "KRONKORKEN"},
+    {"CARE", "PFLEGE"},
+    {"CAT'S AGE", "ALTER"},
+    {"CATCH IT 3 TIMES", "3-MAL FANGEN LASSEN"},
+    {"CATCHES", "GEFANGEN"},
+    {"CATNIP", "KATZENMINZE"},
+    {"CATNIP!", "KATZENMINZE!"},
+    {"CHARGE", "LADE"},
+    {"CHARGING", "LÄDT"},
+    {"CHICKEN", "GUMMIHUHN"},
+    {"CLEAN", "PUTZEN"},
+    {"DAILY GOAL", "TAGESZIEL"},
+    {"DAISY", "GÄNSEBLÜMCHEN"},
+    {"DAY", "TAG"},
+    {"DAYS", "TAGE"},
+    {"DAYS %s", "TAGE %s"},
+    {"DEC", "DEZ"},
+    {"DISTANCE", "STRECKE"},
+    {"DUCK", "QUIETSCHEENTE"},
+    {"EARBUD", "OHRHÖRER"},
+    {"FEATHER", "FEDER"},
+    {"FED", "SATT"},
+    {"FED!", "SATT!"},
+    {"FEED", "FÜTTERN"},
+    {"FEED ME!", "HUNGER!"},
+    {"FEET", "FUSS"},
+    {"FETCH", "HOLEN"},
+    {"FETCH TOYS", "ZUM HOLEN"},
+    {"FETCHES", "GEHOLT"},
+    {"FIRMWARE", "FIRMWARE"},
+    {"FISH", "FISCH"},
+    {"FOOD", "FUTTER"},
+    {"FOOD CHECKED OFF", "FÜTTERN ERLEDIGT"},
+    {"GOAL", "ZIEL"},
+    {"GOLD ", "GOLD-"},
+    {"GOLD %s", "GOLD-%s"},
+    {"GOLD BONE", "GOLDKNOCHEN"},
+    {"GOLD FISH", "GOLDFISCH"},
+    {"GOOD ONE!", "SUPER!"},
+    {"GOT IT!", "ERWISCHT!"},
+    {"GREEN", "GRÜN"},
+    {"HAIR TIE", "HAARGUMMI"},
+    {"HATCHING", "SCHLÜPFT GERADE"},
+    {"HEIGHT", "GRÖSSE"},
+    {"HOLD BOOT", "BOOT HALTEN"},
+    {"HOLD PWR TO SWITCH ON", "ZUM START PWR HALTEN"},
+    {"HOUR", "STUNDE"},
+    {"IN USE", "GEWÄHLT"},
+    {"INCHES", "ZOLL"},
+    {"JUL", "JUL"},
+    {"JUN", "JUN"},
+    {"KEEP", "BEHALTEN"},
+    {"KEEP HOLDING", "WEITER HALTEN"},
+    {"KEEP THIS CAT?", "KATZE BEHALTEN?"},
+    {"KEPT", "BLEIBT"},
+    {"KEYS", "SCHLÜSSEL"},
+    {"LANGUAGE", "SPRACHE"},
+    {"LAST 7 DAYS", "LETZTE 7 TAGE"},
+    {"LAST REROLL", "LETZTER VERSUCH"},
+    {"LATER", "SPÄTER"},
+    {"LEAF", "BLATT"},
+    {"LITTER", "KLO"},
+    {"LITTER ALREADY CLEAN", "KLO IST SCHON SAUBER"},
+    {"LITTER BOX", "KATZENKLO"},
+    {"LITTER BOX!", "KLO PUTZEN!"},
+    {"LITTER CHECKED OFF", "KLO ERLEDIGT"},
+    {"LOOK WHAT I FOUND!", "SCHAU, GEFUNDEN!"},
+    {"LOOK!", "SCHAU!"},
+    {"MAY", "MAI"},
+    {"ME!", "MICH!"},
+    {"MEET YOUR CAT", "DEINE KATZE"},
+    {"MENU", "MENÜ"},
+    {"MIN", "MIN"},
+    {"MITTEN", "HANDSCHUH"},
+    {"MONTH", "MONAT"},
+    {"MORE TURN UP", "MEHR FINDEST DU"},
+    {"MORE TURN UP ON THE", "MEHR FINDEST DU"},
+    {"MOUSE", "SPIELMAUS"},
+    {"MOVE YOUR FINGER", "BEWEGE DEN FINGER"},
+    {"NEW!", "NEU!"},
+    {"NEXT", "WEITER"},
+    {"NO REROLLS LEFT", "KEIN VERSUCH MEHR"},
+    {"NO TIMES", "KEIN ALARM"},
+    {"NOT FOUND YET", "FEHLT NOCH"},
+    {"OCT", "OKT"},
+    {"OFF", "AUS"},
+    {"ON", "AN"},
+    {"ON WALKS", "BEIM SPAZIEREN"},
+    {"ORANGE", "ORANGE"},
+    {"PEN CAP", "STIFTKAPPE"},
+    {"PICK A BOW TIE", "WÄHLE EINE FLIEGE"},
+    {"PINECONE", "TANNENZAPFEN"},
+    {"PINK", "PINK"},
+    {"PLAY", "SPIELEN"},
+    {"PLAY TOYS", "ZUM SPIELEN"},
+    {"PREV", "ZURÜCK"},
+    {"PURPLE", "LILA"},
+    {"RECEIPT", "KASSENBON"},
+    {"RED", "ROT"},
+    {"REMINDERS", "ERINNERUNGEN"},
+    {"REMOTE", "FERNBEDIENUNG"},
+    {"REMOVE", "WEG"},
+    {"REROLL", "NEUE KATZE"},
+    {"RESET", "LÖSCHEN"},
+    {"RESET EGG", "NEUES EI"},
+    {"RESET EGG?", "NEUES EI?"},
+    {"SAVE", "SPEICHERN"},
+    {"SCOOP", "PUTZEN"},
+    {"SET", "STELLEN"},
+    {"SHAKE TO HATCH", "RÜTTEL DAS EI"},
+    {"SHAKE!", "RÜTTEL!"},
+    {"SLEEP", "BILD AUS"},
+    {"SNEAKER", "TURNSCHUH"},
+    {"SNIFF SNIFF...", "SCHNÜFFEL..."},
+    {"SOCK", "SOCKE"},
+    {"SOON", "BALD"},
+    {"SOUND OFF", "TON AUS"},
+    {"SOUND ON", "TON AN"},
+    {"SQUEAKY", "QUIETSCHI"},
+    {"STAR", "STERN"},
+    {"STATS", "STATISTIK"},
+    {"STEPS", "SCHRITTE"},
+    {"STEPS A DAY", "SCHRITTE PRO TAG"},
+    {"STEPS SAVED", "SCHRITTE GESICHERT"},
+    {"STEPS STAY.", "SCHRITTE BLEIBEN."},
+    {"STICK", "STÖCKCHEN"},
+    {"STREAK", "SERIE"},
+    {"STREAK %lu", "SERIE %lu"},
+    {"SWIPE TO THROW", "WISCHE ZUM WERFEN"},
+    {"SWITCHING OFF", "SCHALTE AUS"},
+    {"TAP ADD", "TIPPE NEU"},
+    {"TAP EACH CLUMP", "TIPPE AUF DIE HAUFEN"},
+    {"TAP FOR THE NEXT", "TIPPE FÜR WEITERE"},
+    {"TAP ONE", "WÄHLE ETWAS"},
+    {"TAP TO KEEP IT", "TIPPE ZUM BEHALTEN"},
+    {"TEAL", "TÜRKIS"},
+    {"THE GOLDEN BONE!", "GOLDKNOCHEN!"},
+    {"THE GOLDEN FISH!", "GOLDFISCH!"},
+    {"THE GOLDEN STAR!", "GOLDSTERN!"},
+    {"THE TV REMOTE!", "FERNBEDIENUNG!"},
+    {"THIS CAT WILL", "DIESE KATZE"},
+    {"THIS LATER.", "MEHR ÄNDERN."},
+    {"TIME", "UHRZEIT"},
+    {"TIME FMT", "FORMAT"},
+    {"TIME NOW", "AKTUELLE UHRZEIT"},
+    {"TO SCOOP IT", "ZUM WEGPUTZEN"},
+    {"TO SWITCH OFF", "ZUM AUSSCHALTEN"},
+    {"TODAY'S DATE", "HEUTIGES DATUM"},
+    {"TOYS", "SPIELZEUG"},
+    {"TRADE", "TAUSCH"},
+    {"TREASURES", "SCHÄTZE"},
+    {"UNITS", "EINHEIT"},
+    {"WALK", "GASSI"},
+    {"WALK TIME!", "GASSI GEHEN!"},
+    {"WALKS", "GASSI"},
+    {"WAY TO THE STEP GOAL", "AUF DEM WEG ZUM ZIEL"},
+    {"WHAT'S THAT?", "WAS IST DAS?"},
+    {"WHITE", "WEISS"},
+    {"WILL BE GONE.", "SIND DANN WEG."},
+    {"YARN", "WOLLKNÄUEL"},
+    {"YEAR", "JAHR"},
+    {"YELLOW", "GELB"},
+    {"YOU CAN'T CHANGE", "DAS KANNST DU NICHT"},
+    {"YOU HAVE %u", "DU HAST %u"},
+    {"YOU HAVE %u %s", "%u X %s"},
+    {"YOUR CAT AND", "DEINE KATZE UND"},
+    {"YOUR HEIGHT", "DEINE GRÖSSE"},
+    {"YOUR KEYS!", "SCHLÜSSEL!"},
+    {"YUM!", "LECKER!"},
+};
+
+constexpr int compare(const char* a, const char* b) {
+  while (*a && *a == *b) a++, b++;
+  return *a - *b;
+}
+template <size_t N>
+constexpr bool sorted(const Translation (&t)[N]) {
+  for (size_t i = 1; i < N; i++)
+    if (compare(t[i - 1].en, t[i].en) >= 0) return false;
+  return true;
+}
+// Every text of `a` has one in `b` (both sorted).
+template <size_t N, size_t M>
+constexpr bool covers(const Translation (&b)[M], const Translation (&a)[N]) {
+  size_t j = 0;
+  for (size_t i = 0; i < N; i++) {
+    while (j < M && compare(b[j].en, a[i].en) < 0) j++;
+    if (j == M || compare(b[j].en, a[i].en) != 0) return false;
+  }
+  return true;
+}
+static_assert(sorted(kSlovak) && sorted(kGerman), "keep the keys sorted");
+static_assert(covers(kGerman, kSlovak), "a text has Slovak but no German");
+
+template <size_t N>
+const char* find(const Translation (&table)[N], const char* english) {
+  const auto* end = table + N;
+  const auto* found = std::lower_bound(table, end, english,
+                                       [](const Translation& a, const char* b) { return strcmp(a.en, b) < 0; });
+  return found != end && strcmp(found->en, english) == 0 ? found->text : english;
+}
+
 }  // namespace
 
 const char* translate(Language language, const char* english) {
-  if (language != Language::Slovak || !english) return english;
-  const auto* end = kSlovak + sizeof(kSlovak) / sizeof(kSlovak[0]);
-  const auto* found = std::lower_bound(kSlovak, end, english,
-                                     [](const Translation& a, const char* b) { return strcmp(a.en, b) < 0; });
-  return found != end && strcmp(found->en, english) == 0 ? found->sk : english;
+  if (!english) return english;
+  switch (language) {
+    case Language::Slovak: return find(kSlovak, english);
+    case Language::German: return find(kGerman, english);
+    case Language::English: break;
+  }
+  return english;
 }
 
 }  // namespace luna

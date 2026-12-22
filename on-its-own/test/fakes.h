@@ -92,6 +92,14 @@ class Steps : public luna::StepCounter {
 // Keeps each thing as its serialized blob where flash does, so every test also exercises the format.
 class Storage : public luna::Storage {
  public:
+  // An egg set to English, miles and AM/PM, as the tests read it; a new egg's own settings with
+  // hasConfig = false.
+  Storage() {
+    config.language = luna::Language::English;
+    config.miles = true;
+    config.heightMetric = config.clock24 = false;
+    hasConfig = true;
+  }
   bool loadConfig(luna::DeviceConfig& c) override {
     if (!hasConfig) return false;
     c = config;

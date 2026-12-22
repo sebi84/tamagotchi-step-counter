@@ -451,11 +451,17 @@ void pill(Canvas& c, const Look& lk, int x, bool pressed) {
   c.roundRect(x + 1, kGamePillTop + 1, kGamePillW - 2, kGamePillH - 2, 7, pressed ? lk.face : lk.panel);
 }
 
+// A pill's word from x to its right edge, small when it is long.
+void pillWord(Canvas& c, const Look& lk, int x, int pillX, const char* word) {
+  const bool fits = x + c.measureText(kSmall, 2, word) <= pillX + kGamePillW - 4;
+  c.text(kSmall, fits ? 2 : 1, x, kGamePillTop + (fits ? 22 : 19), word, lk.text);
+}
+
 void backPill(Canvas& c, const Look& lk, bool pressed) {
   const int x = kGamePillX, y = kGamePillTop;
   pill(c, lk, x, pressed);
   c.icon(kBackIcon, x + 8, y + 4, lk.text, 2);
-  c.text(kSmall, 2, x + 26, y + 22, "BACK", lk.text);
+  pillWord(c, lk, x + 26, x, "BACK");
 }
 
 // The game's toy as a picture about `px` across, centred on (cx, cy): the treasure picked, or the
@@ -571,7 +577,7 @@ void toysPill(Canvas& c, const Look& lk, Pet pet, const GameView& v, bool presse
   const int x = W - kGamePillX - kGamePillW, y = kGamePillTop;
   pill(c, lk, x, pressed);
   toyPicture(c, lk, pet, v.kind, v.toy, x + 15, y + kGamePillH / 2, 16);
-  c.text(kSmall, 2, x + 27, y + 22, "TOYS", lk.text);
+  pillWord(c, lk, x + 27, x, "TOYS");
 }
 
 }  // namespace
@@ -834,7 +840,7 @@ void drawTreasures(Canvas& c, const ScreenState& s, const ScreenStyle& st, uint3
     const Item& it = itemAt(st.pet, v.selected);
     if (found(v.selected)) {
       const LunaFont& f = c.measureText(kBig, 2, it.label) <= room ? kBig : kSmall;
-      c.text(f, 2, mid, 238, it.label, lk.text, Align::Center);
+      c.text(f, c.measureText(f, 2, it.label) <= room ? 2 : 1, mid, 238, it.label, lk.text, Align::Center);
       char sub[32];
       if (!v.cat) snprintf(sub, sizeof(sub), c.tr("A %s TOY"), c.tr(it.use == Use::Fetch ? "FETCH" : "PLAY"));
       else if (v.traded) snprintf(sub, sizeof(sub), "+1 GOLD!");

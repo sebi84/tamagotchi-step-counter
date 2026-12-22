@@ -22,10 +22,11 @@ struct DeviceConfig {
   Pet pet = Pet::Unset;
   float strideM = kDefaultStrideM;  // from heightCm (strideForHeight)
   uint16_t heightCm = kDefaultHeightCm;
-  bool heightMetric = false;  // the height page shows cm, else feet and inches
-  bool miles = true;  // MI or KM on its screens
-  Language language = Language::English;
-  bool clock24 = false;  // 12-hour AM/PM by default; independent of the language
+  bool heightMetric = true;  // the height page shows cm, else feet and inches
+  bool miles = false;  // MI or KM on its screens
+  Language language = Language::German;
+  bool clock24 = true;  // else 12-hour AM/PM; independent of the language
+  bool summerTime = false;  // the clock was last set to, or moved to, summer time (App::keepSummerTime)
   bool sound = true;  // SOUND on MENU: off mutes every beep and ring
   uint32_t stepGoal = 10000;  // steps a day
 };

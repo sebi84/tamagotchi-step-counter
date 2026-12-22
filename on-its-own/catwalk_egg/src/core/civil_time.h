@@ -33,6 +33,10 @@ struct ClockText {
 };
 ClockText formatClockTime(uint16_t minutes, bool clock24);
 
+// Whether summer time is on in the EU (last Sunday of March to last Sunday of October), for a clock
+// showing winter time.
+bool euSummerTime(uint32_t winterEpoch);
+
 constexpr size_t kIsoTimeLen = 21;  // "2026-10-21T17:00:00Z" plus the terminator
 void formatIsoUtc(uint32_t epoch, char out[kIsoTimeLen]);
 

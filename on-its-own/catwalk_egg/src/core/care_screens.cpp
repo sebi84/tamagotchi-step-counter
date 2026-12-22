@@ -141,7 +141,7 @@ void grid(Canvas& c, const Theme& th, const ScreenState& s, const ScreenStyle& s
 Tile menuTile(const ScreenState& s, const ScreenStyle& st, const Theme& th, Key k) {
   switch (k) {
     case Key::Stats: return {&kStatsIcon, "STATS", nullptr, th.accent, false};
-    case Key::Reminders: return {&kBellIcon, st.language == Language::Slovak ? "PRIPOM." : "REMINDERS", nullptr, th.hi, false};
+    case Key::Reminders: return {&kBellIcon, st.language == Language::Slovak ? "PRIPOM." : st.language == Language::German ? "ERINNERN" : "REMINDERS", nullptr, th.hi, false};
     case Key::Goal: return {&kFlagIcon, st.language == Language::Slovak ? "DEN. CIEĽ" : "DAILY GOAL", nullptr, th.green, false};
     case Key::Units: return {&kRulerIcon, "UNITS", nullptr, th.hi, false};
     case Key::Sound:
@@ -154,12 +154,12 @@ Tile menuTile(const ScreenState& s, const ScreenStyle& st, const Theme& th, Key 
   }
 }
 
-// UNITS shows both units with the egg's own one lit, as INFO's key did.
-void choiceChips(Canvas& c, const Theme& th, const char* const choices[2], bool first, int cx, int y, int bw = 30) {
+// UNITS shows both units with the egg's own one lit, as INFO's key did; LANGUAGE its three.
+void choiceChips(Canvas& c, const Theme& th, const char* const* choices, int n, int chosen, int cx, int y, int bw = 30) {
   const int bh = 18, gap = 4;
-  for (int i = 0; i < 2; i++) {
-    int x = cx - bw - gap / 2 + i * (bw + gap);
-    bool lit = (i == 0) == first;
+  for (int i = 0; i < n; i++) {
+    int x = cx - (n * bw + (n - 1) * gap) / 2 + i * (bw + gap);
+    bool lit = i == chosen;
     c.roundRect(x, y, bw, bh, 3, lit ? th.hi : th.faint);
     if (!lit) c.roundRect(x + 2, y + 2, bw - 4, bh - 4, 2, th.face);
     c.text(kSmall, 2, x + bw / 2, y + 14, choices[i], lit ? th.onHi : th.dim, Align::Center);
@@ -176,7 +176,7 @@ void drawMenuGrid(Canvas& c, const ScreenState& s, const ScreenStyle& st, const 
     const int iconTop = y0 + (y1 - y0 - kRulerIcon.h * 2 - 8 - 14) / 2;
     c.rect(x0 + 8, iconTop - 2, W / 2 - 16, kRulerIcon.h * 2 + 4, flashing(s, Key::Units, t, next) ? th.faint : th.face);
     static const char* const units[] = {"MI", "KM"};
-    choiceChips(c, th, units, st.miles, x0 + W / 4, iconTop - 4);
+    choiceChips(c, th, units, 2, st.miles ? 0 : 1, x0 + W / 4, iconTop - 4);
   }
   localizationBar(c, th, s, true, t, next);
 }
@@ -286,7 +286,7 @@ void drawGoal(Canvas& c, const ScreenState& s, const Theme& th, uint32_t t, Next
   c.icon(kFlagIcon, W / 2 - c.measureText(kSmall, 2, "DAILY GOAL") / 2 - 30, 18, th.green, 2);
   c.text(kSmall, 2, W / 2 + 12, 34, "DAILY GOAL", th.text, Align::Center);
   char number[12];
-  grouped(goal, number, sizeof(number));
+  grouped(c.language(), goal, number, sizeof(number));
   c.text(kBig, 3, W / 2, 96, number, th.text, Align::Center);
   c.text(kSmall, 2, W / 2, 120, "STEPS A DAY", th.dim, Align::Center);
   const int y = kGoalKeyTop, h = BAR_Y - y - 8;
@@ -302,7 +302,9 @@ void drawGoal(Canvas& c, const ScreenState& s, const Theme& th, uint32_t t, Next
 Tile careTile(const ScreenState&, const ScreenStyle& st, const Theme& th, Key k) {
   switch (k) {
     case Key::Feed: return {&kFoodIcon, "FEED", nullptr, th.hi, false};
-    case Key::Litter: return {&kLitterIcon, "CLEAN", "LITTER", th.accent, false};
+    case Key::Litter:  // German puts the verb last: KLO PUTZEN
+      if (st.language == Language::German) return {&kLitterIcon, "LITTER", "CLEAN", th.accent, false};
+      return {&kLitterIcon, "CLEAN", "LITTER", th.accent, false};
     case Key::Fetch: return {&kBallIcon, "FETCH", nullptr, th.green, !kGamesBuilt};
     case Key::Play:  // each pet's toy: the dog's squeaky bone, the cat's feather on a wand
       return {st.pet == Pet::Cat ? &kWandIcon : &kBoneIcon, "PLAY", nullptr, th.pink, !kGamesBuilt};
@@ -590,7 +592,7 @@ void careBubble(Canvas& c, const Theme& th, uint8_t careDue, uint32_t t, Next& n
 
 // Page two uses the same yellow menu tiles and choice chips as UNITS on page one.
 void drawLocalization(Canvas& c, const ScreenState& s, const ScreenStyle& st, const Theme& th, uint32_t t, Next& next) {
-  static const char* const languages[] = {"EN", "SK"};
+  static const char* const languages[kLanguages] = {"EN", "SK", "DE"};  // as Language
   static const char* const clocks[] = {"12H", "24H"};
   const int rows = tileRows(Bar::Localization);
   for (int i = 0; i < rows * 2; ++i) {
@@ -601,8 +603,8 @@ void drawLocalization(Canvas& c, const ScreenState& s, const ScreenStyle& st, co
     const int w = W / 2, x = i % 2 * w, y = i / 2 * BAR_Y / rows;
     const int h = (i / 2 + 1) * BAR_Y / rows - y;
     c.roundRect(x + 4, y + 4, w - 8, h - 8, 8, flashing(s, k, t, next) ? th.faint : th.face);
-    choiceChips(c, th, language ? languages : clocks,
-                language ? st.language == Language::English : !st.clock24,
+    choiceChips(c, th, language ? languages : clocks, language ? kLanguages : 2,
+                language ? static_cast<int>(st.language) : st.clock24 ? 1 : 0,
                 x + w / 2, y + 6, language ? 30 : 36);
     c.text(kSmall, c.measureText(kSmall, 2, label) <= w - 12 ? 2 : 1,
            x + w / 2, y + h - 10, label, th.text, Align::Center);

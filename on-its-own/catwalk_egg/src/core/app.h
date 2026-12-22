@@ -196,6 +196,8 @@ class App {
   void applyStyle();
   void toggleUnits(uint32_t nowMs);
   void setLanguage(Language language, uint32_t nowMs);
+  void noteSummerTime();
+  void keepSummerTime();
   void setClock24(bool clock24, uint32_t nowMs);
   void watchCharge(uint32_t nowMs);
   // The home-like screens: MENU, CARE, INFO and the pages off them, where PWR holds count as on the

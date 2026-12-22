@@ -115,7 +115,7 @@ struct Next {
 // The frame of a clip t ms into it, looping; tells `next` when the frame changes.
 uint16_t frameAt(const LunaSprite& s, uint32_t t, Next& next);
 
-void grouped(uint32_t n, char* out, size_t len);  // 1284 -> "1,284"
+void grouped(Language language, uint32_t n, char* out, size_t len);  // 1284 -> "1,284", in German "1.284"
 double shownDistance(float metres, const ScreenStyle& st);
 const char* unit(const ScreenStyle& st);  // "MI" or "KM"
 // Text from the app or a network name, for the pixel fonts: capitals, one ? for each character

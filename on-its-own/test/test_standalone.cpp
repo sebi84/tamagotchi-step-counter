@@ -19,6 +19,7 @@
 #include "../catwalk_egg/src/core/cat_roller.h"
 #include "../catwalk_egg/src/core/cat_studio.h"
 #include "../catwalk_egg/src/core/civil_time.h"
+#include "../catwalk_egg/src/core/screen_kit.h"
 #include "../catwalk_egg/src/core/screens.h"
 #include "check.h"
 #include "fakes.h"
@@ -447,7 +448,7 @@ TEST(menu_next_arrow_mirrors_back_and_has_a_matching_divider) {
   state.menu.page = MenuPage::Menu;
   ScreenStyle style;
   style.pet = Pet::Cat;
-  for (Language language : {Language::English, Language::Slovak}) {
+  for (Language language : {Language::English, Language::Slovak, Language::German}) {
     style.language = language;
     std::vector<uint16_t> px(kScreenW * kScreenH);
     Canvas c(px.data());
@@ -524,6 +525,8 @@ TEST(localization_settings_are_saved_and_restored) {
   e.tap(40, kBarY);
   e.tap(160, kBarY);
   CHECK(e.mode() == Mode::Localization);
+  e.tap(60, 25);
+  CHECK(e.app.config().language == Language::German);
   e.tap(60, 25);
   CHECK(e.app.config().language == Language::English);
   CHECK(s.config.language == Language::English);
@@ -629,6 +632,7 @@ TEST(slovak_date_editor_is_day_month_year_and_english_keeps_month_first) {
   CHECK_EQ(saved.month, 2u);
   CHECK_EQ(saved.year, 2029);
   e.tap(160, kBarY);
+  e.tap(60, 25);  // German
   e.tap(60, 25);  // English
   e.tap(40, kBarY);
   e.tap(60, 125);
@@ -665,6 +669,119 @@ TEST(slovak_utf8_letters_have_one_glyph_and_keep_their_advance) {
   CHECK_EQ(std::string(c.tr("SLEEP")), "SPÁNOK");  // the home screen's PWR tag; not SPAŤ, which reads as SPÄŤ (BACK)
   CHECK_EQ(std::string(c.tr("PREV")), "SPÄŤ");  // the second menu page's key back
   CHECK_EQ(std::string(c.tr("unknown")), "unknown");
+}
+
+TEST(a_new_egg_is_in_german_with_metric_units_and_a_24_hour_clock) {
+  fake::Storage s;
+  s.hasConfig = false;
+  Egg e(s);
+  CHECK(e.app.config().language == Language::German);
+  CHECK(e.app.config().clock24);
+  CHECK(e.app.config().heightMetric);
+  CHECK(!e.app.config().miles);
+  e.ui.shot("de-egg");
+  hatch(e);
+  CHECK(e.mode() == Mode::Idle);
+  e.ui.shot("de-home");
+  e.clock.setUtc(epochFromCivil(CivilTime{2028, 1, 31, 15, 30, 0}));
+  e.tap(40, kBarY);
+  e.tap(60, 125);  // TIME opens DATE first, the day on the left
+  e.ui.shot("de-date");
+  e.tap(40, 170);
+  CHECK_EQ(static_cast<unsigned>(e.ui.setup.day), 30u);
+  CHECK_EQ(static_cast<unsigned>(e.ui.setup.month), 1u);
+}
+
+TEST(german_has_umlauts_its_own_number_format_and_stays_translated) {
+  std::vector<uint16_t> pixels(kScreenW * kScreenH);
+  Canvas c(pixels.data());
+  for (const char* const* pair : {(const char* const[]){"Ä", "A"}, (const char* const[]){"Ö", "O"}, (const char* const[]){"Ü", "U"}}) {
+    CHECK_EQ(Canvas::measure(LunaSmall8, 2, pair[0]), Canvas::measure(LunaSmall8, 2, pair[1]));
+    c.fill(0);
+    c.text(LunaSmall8, 2, 20, 40, pair[1], 0xffff);
+    const auto plain = pixels;
+    c.fill(0);
+    c.text(LunaSmall8, 2, 20, 40, pair[0], 0xffff);
+    CHECK(pixels != plain);
+  }
+  c.setLanguage(Language::German);
+  CHECK_EQ(std::string(c.tr("BACK")), "ZURÜCK");
+  CHECK_EQ(std::string(c.tr("%u GOLD")), "%u GOLD");
+  CHECK_EQ(std::string(c.tr("unknown")), "unknown");
+  char n[16];
+  kit::grouped(Language::German, 1234567, n, sizeof(n));
+  CHECK_EQ(std::string(n), "1.234.567");
+  kit::grouped(Language::English, 1234567, n, sizeof(n));
+  CHECK_EQ(std::string(n), "1,234,567");
+}
+
+TEST(eu_summer_time_runs_from_the_last_sunday_of_march_to_the_last_of_october) {
+  auto at = [](int y, unsigned m, unsigned d, unsigned h, unsigned min) {
+    return euSummerTime(epochFromCivil(CivilTime{y, m, d, h, min, 0}));
+  };
+  CHECK(!at(2027, 3, 28, 1, 59));
+  CHECK(at(2027, 3, 28, 2, 0));
+  CHECK(at(2027, 7, 1, 12, 0));
+  CHECK(at(2027, 10, 31, 1, 59));  // the 31st is itself the last Sunday
+  CHECK(!at(2027, 10, 31, 2, 0));
+  CHECK(!at(2026, 3, 28, 23, 59));
+  CHECK(at(2026, 3, 29, 2, 0));
+  CHECK(!at(2026, 12, 24, 12, 0));
+}
+
+namespace {
+void setClock(Egg& e, const CivilTime& t) {  // as the owner does, from MENU's TIME
+  e.clock.setUtc(epochFromCivil(t));
+  e.tap(40, kBarY);
+  e.tap(60, 125);
+  e.tap(kRightX, kBarY);
+  e.tap(kRightX, kBarY);  // SAVE
+  e.tap(40, kBarY);
+}
+std::string clockReads(Egg& e) {
+  char s[kIsoTimeLen];
+  formatIsoUtc(e.clock.nowUtc(), s);
+  return std::string(s, 16);
+}
+}  // namespace
+
+TEST(in_german_the_clock_moves_to_summer_time_and_back_once_each) {
+  fake::Storage s;
+  s.hasConfig = false;
+  Egg e(s);
+  hatch(e);
+  setClock(e, CivilTime{2027, 3, 28, 1, 58, 0});
+  CHECK(!s.config.summerTime);
+  for (int i = 0; i < 5 * 60; i++) e.tick(1000);
+  CHECK_EQ(clockReads(e), "2027-03-28T03:03");
+  CHECK(s.config.summerTime);
+
+  setClock(e, CivilTime{2027, 10, 31, 2, 58, 0});  // still summer time
+  CHECK(s.config.summerTime);
+  for (int i = 0; i < 5 * 60; i++) e.tick(1000);
+  CHECK_EQ(clockReads(e), "2027-10-31T02:03");
+  CHECK(!s.config.summerTime);
+  for (int i = 0; i < 60 * 60; i++) e.tick(1000);  // 3:00 comes again and stays
+  CHECK_EQ(clockReads(e), "2027-10-31T03:03");
+}
+
+TEST(the_clock_catches_up_on_summer_time_after_being_off_and_not_in_english) {
+  for (const bool german : {true, false}) {
+    fake::Storage s;
+    if (german) s.hasConfig = false;
+    {
+      Egg e(s);
+      hatch(e);
+      setClock(e, CivilTime{2027, 2, 1, 12, 0, 0});
+    }
+    Egg e(s);  // begun with the fake's own time, 26 October 2026: only what follows counts
+    setClock(e, CivilTime{2027, 2, 1, 12, 0, 0});
+    e.clock.setUtc(epochFromCivil(CivilTime{2027, 6, 1, 12, 0, 0}));  // four months off
+    e.app.begin(e.t.ms, false);
+    CHECK_EQ(clockReads(e), german ? "2027-06-01T13:00" : "2027-06-01T12:00");
+    e.app.begin(e.t.ms, false);  // once only
+    CHECK_EQ(clockReads(e), german ? "2027-06-01T13:00" : "2027-06-01T12:00");
+  }
 }
 
 TEST(care_has_feed_litter_fetch_and_play) {

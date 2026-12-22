@@ -61,6 +61,16 @@ ClockText formatClockTime(uint16_t minutes, bool clock24) {
   return result;
 }
 
+// Both changes come at 2:00 winter time (01:00 UTC, in the time zone of Berlin).
+bool euSummerTime(uint32_t winterEpoch) {
+  const int year = civilFromEpoch(winterEpoch).year;
+  auto change = [&](unsigned month) {  // 2:00 on the last Sunday of a month of 31 days
+    const int64_t last = daysFromCivil(year, month, 31);
+    return (last - (last + 4) % 7) * 86400 + 2 * 3600;  // day 0, 1970-01-01, was a Thursday
+  };
+  return winterEpoch >= change(3) && winterEpoch < change(10);
+}
+
 void formatIsoUtc(uint32_t epoch, char out[kIsoTimeLen]) {
   CivilTime t = civilFromEpoch(epoch);
   snprintf(out, kIsoTimeLen, "%04d-%02u-%02uT%02u:%02u:%02uZ", t.year, t.month, t.day, t.hour, t.minute,
