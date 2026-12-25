@@ -113,3 +113,12 @@ TEST(a_chip_that_never_answered_gives_a_time_that_is_never_valid) {
   CHECK(t.now(chip, 30000, failed) < kEarliestValidEpoch);
   CHECK_EQ(failed, ChipTime::kTries);
 }
+
+TEST(a_chip_with_settings_left_over_from_a_power_cut_is_reset) {
+  CHECK(!chipNeedsReset(0x00, 0x56));  // running
+  CHECK(!chipNeedsReset(0x01, 0x56));  // the other crystal load
+  CHECK(chipNeedsReset(0x00, 0x80));   // the oscillator stopped
+  CHECK(chipNeedsReset(0xC1, 0x00));   // seen on an egg, 25 December 2026: valid, and standing still
+  CHECK(!chipNeedsReset(-1, 0x00));    // a failed read never throws a good time away
+  CHECK(!chipNeedsReset(0x00, -1));
+}

@@ -11,6 +11,8 @@ namespace {
 
 constexpr int kBeginTries = 3;  // the chip has been seen to miss the first try after a reset
 constexpr uint32_t kBadLogEveryMs = 60000;
+constexpr uint8_t kControl1 = 0x00;
+constexpr uint8_t kSoftwareReset = 0x58;  // written to Control_1: every register to its default
 constexpr uint8_t kTimeRegs = 0x04;  // Seconds, then Minutes, Hours, Days, Weekdays, Months, Years
 
 }  // namespace
@@ -22,6 +24,10 @@ bool RtcClock::begin(TwoWire& wire, int sda, int scl) {
     found_ = rtc_.begin(wire, sda, scl);
     if (found_ || tries_ == kBeginTries) break;
     delay(10);
+  }
+  if (found_ && luna::chipNeedsReset(rtc_.readReg(kControl1), rtc_.readReg(kTimeRegs))) {
+    rtc_.writeReg(kControl1, kSoftwareReset);  // sets the oscillator-stop flag: the time is lost below
+    Serial.println("[clock] the chip lost power: reset");
   }
   if (found_ && rtc_.isClockIntegrityGuaranteed() && nowUtc() >= luna::kEarliestValidEpoch) {
     lostTime_ = false;

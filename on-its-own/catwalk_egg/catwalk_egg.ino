@@ -110,6 +110,27 @@ static bool crashed(esp_reset_reason_t why) {
   return why == ESP_RST_PANIC || why == ESP_RST_INT_WDT || why == ESP_RST_TASK_WDT || why == ESP_RST_WDT;
 }
 
+// A restart in the middle of a read leaves a chip holding SDA low, and then the clock chip, the IMU
+// and the touch panel are all missing: nine clocks let it finish its byte, and a stop ends the read.
+static void freeI2cBus() {
+  pinMode(PIN_I2C_SDA, INPUT_PULLUP);
+  pinMode(PIN_I2C_SCL, OUTPUT_OPEN_DRAIN);
+  for (int i = 0; i < 9; i++) {
+    digitalWrite(PIN_I2C_SCL, LOW);
+    delayMicroseconds(5);
+    digitalWrite(PIN_I2C_SCL, HIGH);
+    delayMicroseconds(5);
+  }
+  digitalWrite(PIN_I2C_SCL, LOW);
+  pinMode(PIN_I2C_SDA, OUTPUT_OPEN_DRAIN);
+  digitalWrite(PIN_I2C_SDA, LOW);
+  delayMicroseconds(5);
+  digitalWrite(PIN_I2C_SCL, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(PIN_I2C_SDA, HIGH);
+  delayMicroseconds(5);
+}
+
 void setup() {
   board.holdPower();  // before anything slow
   bool pwrHeld = board.pwrDown();
@@ -124,6 +145,9 @@ void setup() {
   unsigned long t0 = millis();
   while (!Serial && millis() - t0 < 300) delay(10);  // a moment for USB, without delaying a battery boot
 
+  onUsb = onUsb || HWCDC::isPlugged();  // after a crash or RST the reset reason doesn't tell
+
+  freeI2cBus();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   Wire.setTimeout(10);  // bytes a read didn't bring never come later: don't let SensorLib wait 1 s for them
   bool rtcOk = rtcClock.begin(Wire, PIN_I2C_SDA, PIN_I2C_SCL);

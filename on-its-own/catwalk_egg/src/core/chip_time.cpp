@@ -19,4 +19,10 @@ bool decodeChipTime(const uint8_t* regs, uint32_t& epoch) {
   return civilFromEpoch(epoch).day == t.day;  // 2026-02-30 comes back as March 2
 }
 
+bool chipNeedsReset(int control1, int seconds) {
+  if (control1 < 0 || seconds < 0) return false;  // not read: a time that may be good stays
+  constexpr int kExternalClock = 0x80, kOscillatorStopped = 0x80;
+  return (control1 & kExternalClock) || (seconds & kOscillatorStopped);
+}
+
 }  // namespace luna

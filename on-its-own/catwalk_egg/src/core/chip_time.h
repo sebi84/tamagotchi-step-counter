@@ -16,6 +16,12 @@ constexpr size_t kChipTimeRegs = 7;
 // The oscillator-stop flag and the weekday don't count.
 bool decodeChipTime(const uint8_t* regs, uint32_t& epoch);
 
+// Whether the chip's settings are left over from a power cut, so it must be reset before its time is
+// set: Control_1 (register 0x00) and Seconds (0x04) as read, negative when a read failed. A chip
+// with no backup cell can wake with noise in every register. Setting the time clears the
+// oscillator-stop flag but not the noise, and with the external clock test bit on it stands still.
+bool chipNeedsReset(int control1, int seconds);
+
 class ChipTime {
  public:
   static constexpr int kTries = 3;
