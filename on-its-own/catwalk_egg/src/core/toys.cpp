@@ -41,9 +41,10 @@ void bump(uint16_t& n) {
 }  // namespace
 
 uint8_t heartsFor(const Toy& t, uint8_t earned) {
-  if (t.own() || earned >= kMaxGameHearts) return 0;
+  if (earned >= kMaxGameHearts) return 0;
+  if (t.own()) return earned == 0 ? 1 : 0;
   if (t.gold) return static_cast<uint8_t>(std::min<int>(kGoldHearts, kMaxGameHearts - earned));
-  return earned == 0 ? 1 : 0;
+  return earned < 2 ? 1 : 0;
 }
 
 int ToyBox::left(const FindLog& finds, int item) const {
@@ -74,7 +75,7 @@ int ToyBox::count(const FindLog& finds, const Toy& t) const {
 uint8_t ToyBox::hearts(int32_t day, GameKind game) const { return day == heartDay_ ? hearts_[slot(game)] : 0; }
 
 uint8_t ToyBox::play(const FindLog& finds, const Toy& t, GameKind game, int32_t day, uint32_t atUtc, bool clockValid) {
-  if (t.own() || count(finds, t) <= 0) return 0;
+  if (!t.own() && count(finds, t) <= 0) return 0;
   const uint8_t h = worth(t, day, game);
   if (h == 0) return 0;  // kept
   if (day != heartDay_) {
@@ -82,6 +83,7 @@ uint8_t ToyBox::play(const FindLog& finds, const Toy& t, GameKind game, int32_t 
     hearts_[0] = hearts_[1] = 0;
   }
   hearts_[slot(game)] = static_cast<uint8_t>(hearts_[slot(game)] + h);
+  if (t.own()) return h;
   bump(t.gold ? goldUsed_[t.item] : used_[t.item]);
   ToyUse u;
   u.atUtc = atUtc;

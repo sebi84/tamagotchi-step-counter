@@ -42,6 +42,9 @@ Older board revisions use other pins for the power latch, the buzzer and the clo
   (5,000 to 30,000 steps), food and litter reminders (off unless you turn them on), your height (for
   the distance walked), and today's date and time. The egg cracks open and it comes out.
 - **Home:** the mood bar, your streak, the time and battery, and your steps for the day. Tap to pet it.
+  Walking fills it, a twelfth of your goal a block; the day's first FEED and CLEAN LITTER add three
+  blocks each, FETCH and PLAY one, and more with treasures it found. From noon, far behind your goal,
+  only the care counts.
   A day keeps the streak when you reach your goal or fill the mood bar; from 6 PM a red "!" on the
   flame means today hasn't kept it yet.
   MENU has STATS, TREASURES, REMINDERS, DAILY GOAL, TIME, HEIGHT, UNITS and SOUND. CARE has FEED

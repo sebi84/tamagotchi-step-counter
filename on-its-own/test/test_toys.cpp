@@ -32,9 +32,11 @@ Toy gold(const char* id) { return Toy{static_cast<int8_t>(item(id)), true}; }
 }  // namespace
 
 TEST(toys_hearts_are_the_days_first_treasure_and_the_rest_of_three_for_gold) {
-  CHECK_EQ(heartsFor(Toy{}, 0), 0);  // his own
+  CHECK_EQ(heartsFor(Toy{}, 0), 1);  // his own
+  CHECK_EQ(heartsFor(Toy{}, 1), 0);
   CHECK_EQ(heartsFor(plain("yarn_ball"), 0), 1);
-  CHECK_EQ(heartsFor(plain("yarn_ball"), 1), 0);
+  CHECK_EQ(heartsFor(plain("yarn_ball"), 1), 1);  // after his own
+  CHECK_EQ(heartsFor(plain("yarn_ball"), 2), 0);
   CHECK_EQ(heartsFor(gold("yarn_ball"), 0), 3);
   CHECK_EQ(heartsFor(gold("yarn_ball"), 1), 2);
   CHECK_EQ(heartsFor(gold("yarn_ball"), 2), 1);
@@ -75,14 +77,19 @@ TEST(toys_copies_left_are_finds_less_uses_and_trades) {
 TEST(toys_a_play_uses_a_copy_only_when_it_gives_hearts) {
   const FindLog log = finds({{"yarn_ball", 2}, {"leaf", 1}, {"golden_fish", 1}, {"star", 1}});
   ToyBox box;
-  CHECK_EQ(box.play(log, Toy{}, GameKind::Play, kDay, kAt, true), 0);  // his own
-  CHECK_EQ(box.pendingCount(), 0u);
+  ToyBox own;  // his own toy: the day's first, never used up or queued
+  CHECK_EQ(own.play(log, Toy{}, GameKind::Play, kDay, kAt, true), 1);
+  CHECK_EQ(own.play(log, Toy{}, GameKind::Play, kDay, kAt, true), 0);
+  CHECK_EQ(own.play(log, Toy{}, GameKind::Fetch, kDay, kAt, true), 1);
+  CHECK_EQ(own.play(log, plain("yarn_ball"), GameKind::Play, kDay, kAt, true), 1);  // a treasure still adds
+  CHECK_EQ(own.dayHearts(kDay), 3);
+  CHECK_EQ(own.pendingCount(), 1u);
   CHECK_EQ(box.play(log, plain("yarn_ball"), GameKind::Play, kDay, kAt, true), 1);
   CHECK_EQ(box.left(log, item("yarn_ball")), 1);
   CHECK_EQ(box.hearts(kDay, GameKind::Play), 1);
   CHECK_EQ(box.hearts(kDay, GameKind::Fetch), 0);
-  CHECK_EQ(box.worth(plain("leaf"), kDay, GameKind::Play), 0);
-  CHECK_EQ(box.play(log, plain("leaf"), GameKind::Play, kDay, kAt + 1, true), 0);  // kept
+  CHECK_EQ(box.worth(Toy{}, kDay, GameKind::Play), 0);
+  CHECK_EQ(box.play(log, Toy{}, GameKind::Play, kDay, kAt + 1, true), 0);
   CHECK_EQ(box.left(log, item("leaf")), 1);
   CHECK_EQ(box.play(log, gold("fish"), GameKind::Play, kDay, kAt + 2, true), 2);
   CHECK_EQ(box.goldLeft(log, item("fish")), 0);

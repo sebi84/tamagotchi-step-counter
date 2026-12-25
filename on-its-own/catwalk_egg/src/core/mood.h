@@ -26,9 +26,9 @@ constexpr uint32_t kCatDayStartS = 9 * 3600, kCatDayEndS = 21 * 3600, kCatBedS =
 //
 // Steps: the bar starts the day at kCatMoodStart and gains a block for each twelfth of the goal, the
 // goal met filling it, so walking alone fills the bar.
-// Care: the day's first FEED and CLEAN each add a block for the rest of that day (CatCare, a bit
+// Care: the day's first FEED and CLEAN each add kCareBlocks for the rest of that day (CatCare, a bit
 // each in `careDone`), and FETCH and PLAY add the hearts their toys gave today (toys.h, up to 3
-// each: `gameHearts`). His own toy gives none (Bryan, 26 November 2026).
+// each: `gameHearts`).
 // Behind: from kCatBehindFromS, with fewer steps than half of an even pace from 09:00 to 21:00, the
 // steps' part is 0 and only the day's care shows. At noon half of pace is an eighth of the goal.
 // Asleep (23:00 to 09:00 unless the goal is met) the bar is empty. On the day the egg is paired he
@@ -41,6 +41,7 @@ constexpr uint32_t kCatDayStartS = 9 * 3600, kCatDayEndS = 21 * 3600, kCatBedS =
 constexpr uint8_t kCatMoodBlocks = 16;
 constexpr uint8_t kCatMoodStart = 4;
 constexpr uint8_t kCatFirstDayStart = 9;
+constexpr uint8_t kCareBlocks = 3;  // the day's first FEED, and its first CLEAN
 constexpr uint32_t kCatBehindFromS = 12 * 3600;
 constexpr uint32_t kCatBehindDiv = 2;  // under half of pace
 

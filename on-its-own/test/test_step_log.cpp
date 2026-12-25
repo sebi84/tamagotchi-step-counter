@@ -329,12 +329,12 @@ TEST(from_noon_a_cat_under_half_of_pace_is_behind_and_his_steps_count_for_nothin
   CHECK(!feel(-1, 0).behind);     // no clock
   CHECK(!catFeelingFor(h(12), 0, 0).behind);
   // What he was given today still shows.
-  CHECK_EQ(feel(h(15), 0, careBit(CatCare::Feed) | careBit(CatCare::Clean)).blocks, 2);
-  CHECK_EQ(catFeelingFor(h(15), 0, 10000, false, 0xF, 2).blocks, 4);  // and the games' hearts
-  CHECK(catFeelingFor(h(15), 0, 10000, false, 0xF, 2).mood == Mood::Sad);  // four at most: behind is always sad
+  CHECK_EQ(feel(h(15), 0, careBit(CatCare::Feed) | careBit(CatCare::Clean)).blocks, 6);
+  CHECK_EQ(catFeelingFor(h(15), 0, 10000, false, 0xF, 2).blocks, 8);  // and the games' hearts
+  CHECK(catFeelingFor(h(15), 0, 10000, false, 0xF, 2).mood == Mood::Restless);  // cared for, he is bored, not sad
 }
 
-// The day's first FEED and CLEAN add a block each; FETCH and PLAY add the hearts their toys gave
+// The day's first FEED and CLEAN add three blocks each; FETCH and PLAY add the hearts their toys gave
 // (toys.h), and their care bits alone add nothing (Bryan, 26 November 2026).
 TEST(the_days_first_feed_and_clean_and_the_games_hearts_add_blocks) {
   const uint32_t goal = 10000;
@@ -344,17 +344,17 @@ TEST(the_days_first_feed_and_clean_and_the_games_hearts_add_blocks) {
   };
   CHECK_EQ(blocks(0, careBit(CatCare::Fetch)), 4);
   CHECK_EQ(blocks(0, careBit(CatCare::Play)), 4);
-  CHECK_EQ(blocks(0, careBit(CatCare::Feed)), 5);
-  CHECK_EQ(blocks(0, careBit(CatCare::Clean)), 5);
-  CHECK_EQ(blocks(0, 0xF), 6);
-  CHECK_EQ(blocks(0, 0xFF), 6);  // only FEED and CLEAN count
+  CHECK_EQ(blocks(0, careBit(CatCare::Feed)), 7);
+  CHECK_EQ(blocks(0, careBit(CatCare::Clean)), 7);
+  CHECK_EQ(blocks(0, 0xF), 10);
+  CHECK_EQ(blocks(0, 0xFF), 10);  // only FEED and CLEAN count
   CHECK_EQ(blocks(0, 0, 1), 5);
   CHECK_EQ(blocks(0, 0, 6), 10);  // both games' 3
-  CHECK_EQ(blocks(0, 0xF, 6), 12);
-  CHECK(catFeelingFor(ten, 0, goal, false, 0xF, 6).mood == Mood::Content);
-  CHECK(catFeelingFor(ten, 0, goal, false, 0xF).mood == Mood::Restless);
-  CHECK_EQ(blocks(6666, 0xF, 3), 16);  // 11 from his steps, 2 and 3
-  CHECK_EQ(blocks(6666, 0xF, 2), 15);
+  CHECK_EQ(blocks(0, 0xF, 6), 16);
+  CHECK(catFeelingFor(ten, 0, goal, false, 0xF, 6).mood == Mood::Happy);
+  CHECK(catFeelingFor(ten, 0, goal, false, 0xF).mood == Mood::Content);
+  CHECK_EQ(blocks(3333, 0xF, 3), 16);  // 7 from his steps, 6 and 3
+  CHECK_EQ(blocks(3333, 0xF, 2), 15);
   CHECK(catFeelingFor(ten, 6666, goal, false, 0xF, 3).mood == Mood::Happy);
   CHECK_EQ(blocks(10000, 0xF, 6), 16);  // never past full
   CHECK_EQ(blocks(0, 0xF, 6, 23 * 3600), 0);  // asleep whatever happened
@@ -369,7 +369,7 @@ TEST(on_the_day_he_is_paired_the_cat_starts_content_whatever_the_hour) {
   CHECK(catMoodFor(h(7), 0, goal, true) == Mood::Content);
   CHECK(!catFeelingFor(h(15), 0, goal, true).behind);  // nor behind
   CHECK_EQ(catFeelingFor(h(15), 5000, goal, true).blocks, 10);  // his steps count once they pass it
-  CHECK_EQ(catFeelingFor(h(15), 0, goal, true, careBit(CatCare::Feed)).blocks, 10);
+  CHECK_EQ(catFeelingFor(h(15), 0, goal, true, careBit(CatCare::Feed)).blocks, 12);
   CHECK(catMoodFor(h(23, 30), 10000, goal, true) == Mood::Happy);  // fed once the goal is met
   CHECK(catMoodFor(-1, 0, goal, true) == Mood::Content);
   CHECK(catMoodFor(h(22), 0, goal) == Mood::Sad);  // any other day
@@ -401,20 +401,19 @@ TEST(the_rule_counts_the_bar_from_what_the_day_earned) {
   const uint8_t feedClean = careBit(CatCare::Feed) | careBit(CatCare::Clean);
   CHECK(catKeepsStreak(12000, 12000, 0, 0));
   CHECK(!catKeepsStreak(11999, 12000, 0, 0));
-  // 4 + 8 twelfths + FEED, CLEAN and a treasure in each game.
-  CHECK(catKeepsStreak(8000, 12000, feedClean, 2));
-  CHECK(!catKeepsStreak(7999, 12000, feedClean, 2));
-  // Gold toys: 3 a game, so a third of the goal.
-  CHECK(catKeepsStreak(4000, 12000, feedClean, 6));
-  CHECK(!catKeepsStreak(3999, 12000, feedClean, 6));
-  CHECK(!catKeepsStreak(3999, 12000, feedClean, 200));  // no more than 6 hearts count
-  CHECK(!catKeepsStreak(0, 12000, feedClean, 6));
+  // 4 + 4 twelfths + FEED, CLEAN and a treasure in each game.
+  CHECK(catKeepsStreak(4000, 12000, feedClean, 2));
+  CHECK(!catKeepsStreak(3999, 12000, feedClean, 2));
+  // Gold toys: 3 a game, so all the care there is keeps it without a step.
+  CHECK(catKeepsStreak(0, 12000, feedClean, 6));
+  CHECK(!catKeepsStreak(0, 12000, feedClean, 5));
+  CHECK(!catKeepsStreak(2999, 12000, careBit(CatCare::Feed), 200));  // no more than 6 hearts count
   // FETCH and PLAY's own marks add nothing: their hearts do.
-  CHECK(!catKeepsStreak(8000, 12000, feedClean | careBit(CatCare::Fetch) | careBit(CatCare::Play), 0));
+  CHECK(!catKeepsStreak(8000, 12000, careBit(CatCare::Feed) | careBit(CatCare::Fetch) | careBit(CatCare::Play), 0));
   CHECK(!catKeepsStreak(100, 0, feedClean, 6));
   // The bar he shows on his first day starts higher; the streak doesn't.
-  CHECK_EQ(catFeelingFor(10 * 3600, 0, 12000, true, feedClean, 6).blocks, 16);
-  CHECK(!catKeepsStreak(0, 12000, feedClean, 6));
+  CHECK_EQ(catFeelingFor(10 * 3600, 0, 12000, true, feedClean, 1).blocks, 16);
+  CHECK(!catKeepsStreak(0, 12000, feedClean, 1));
 }
 
 TEST(full_survives_a_power_cycle_and_the_last_format_still_loads) {

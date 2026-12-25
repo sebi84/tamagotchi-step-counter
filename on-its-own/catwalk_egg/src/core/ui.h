@@ -25,7 +25,7 @@ struct IdleView {
   Mood mood = Mood::Content;  // from his mood bar
   uint8_t moodBlocks = 0;     // his mood bar (mood.h): 0 to kCatMoodBlocks
   // His care just done (FETCH, PLAY, FEED or CLEAN), on the first view after it: the home screen's
-  // +1 moment. gainHearts: the blocks it added (FEED and CLEAN 1 the day's first time, a game what
+  // +1 moment. gainHearts: the blocks it added (FEED and CLEAN 3 the day's first time, a game what
   // its toy gave, up to 3; 0 shows +0 and "already" on the ground line). gainBlink: how many of the
   // bar's top blocks are new, which blink before they stay. A game's toy (gainToy, not its own) is
   // shown under +N, used up (gainLeft copies left) or kept.

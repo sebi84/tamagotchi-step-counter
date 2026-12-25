@@ -1,12 +1,12 @@
 // toys.h
 // The cat's treasures as toys that get used up (26 November 2026). FETCH and PLAY start with a picker: his own toy (the ball, or the feather), which never
-// runs out and gives no hearts, then the gold toys he has, then each of the game's treasures he has
+// runs out, then the gold toys he has, then each of the game's treasures he has
 // found, with how many are left (x0 once used up).
 //
 // A game is worth hearts on his mood bar once he has caught the toy (or brought it back) at least
 // kMinCatches times; left sooner, nothing is used and nothing given. Each game gives at most
-// kMaxGameHearts a day: the day's first treasure +1, a gold toy +3 (+2 after a treasure's +1), and
-// everything after that +0. A toy that gives hearts is used up, one copy; one that gives +0 is kept.
+// kMaxGameHearts a day: his own toy +1 as the day's first, a treasure +1 up to 2 in all, a gold toy
+// the rest of the 3, and everything after that +0. A toy that gives hearts is used up, one copy; one that gives +0 is kept.
 //
 // Every treasure has a gold version: 10 copies of it trade for one gold copy on TREASURES, free. The
 // cat's star only comes in gold (it is found that way), and the golden fish he found before is a
@@ -44,8 +44,8 @@ struct Toy {
   bool operator!=(const Toy& o) const { return !(*this == o); }
 };
 
-// What playing with `t` gives when the game has given `earned` hearts today: his own toy 0, gold the
-// rest of the day's 3, a treasure 1 if it is the day's first.
+// What playing with `t` gives when the game has given `earned` hearts today: his own toy 1 if it
+// is the day's first, a treasure 1 while under 2, gold the rest of the day's 3.
 uint8_t heartsFor(const Toy& t, uint8_t earned);
 
 // A use or a trade, to go up with a sync.
@@ -83,7 +83,7 @@ class ToyBox {
 
   // A game played to kMinCatches with `t`, ended at `atUtc` on `day`: the hearts it gave, its copy
   // used up when that is more than 0. Queued to go up when the clock is valid (a full queue drops
-  // its oldest). 0, and nothing changes, for his own toy or one he has none of.
+  // its oldest). His own toy is never used up nor queued. 0, and nothing changes, for one he has none of.
   uint8_t play(const FindLog& finds, const Toy& t, GameKind game, int32_t day, uint32_t atUtc, bool clockValid);
 
   // 10 copies of a treasure for one gold copy, when he has that many.

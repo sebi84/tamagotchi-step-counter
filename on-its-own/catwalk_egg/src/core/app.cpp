@@ -1034,9 +1034,9 @@ bool App::markCare(CatCare c) {
   return first;
 }
 
-// His care just done: his bar's block if it is the day's first, and the +1 moment on the home screen
+// His care just done: his bar's blocks if it is the day's first, and the +N moment on the home screen
 // either way. Before the check-off is kept, which would make it look done already.
-void App::careGain(CatCare c) { gainAtHome(c, markCare(c) ? 1 : 0, nowMs_); }
+void App::careGain(CatCare c) { gainAtHome(c, markCare(c) ? kCareBlocks : 0, nowMs_); }
 
 void App::gainAtHome(CatCare c, uint8_t hearts, uint32_t nowMs, Toy toy, int left) {
   gainKind_ = c;

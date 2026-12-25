@@ -40,7 +40,7 @@ CatFeeling catFeelingFor(int32_t localTimeS, uint32_t stepsToday, uint32_t goal,
   const bool behind = timed && !met && t >= kCatBehindFromS && stepsToday < pace / kCatBehindDiv;
 
   int care = gameHearts;
-  for (CatCare c : {CatCare::Feed, CatCare::Clean}) care += careDone & careBit(c) ? 1 : 0;
+  for (CatCare c : {CatCare::Feed, CatCare::Clean}) care += careDone & careBit(c) ? kCareBlocks : 0;
   int steps = kCatMoodBlocks;
   if (!met) {
     const int span = kCatMoodBlocks - kCatMoodStart;
@@ -65,7 +65,7 @@ bool catKeepsStreak(uint32_t stepsToday, uint32_t goal, uint8_t careDone, uint8_
   const int steps = kCatMoodStart + static_cast<int>(static_cast<uint64_t>(stepsToday) *
                                                      (kCatMoodBlocks - kCatMoodStart) / goal);
   int care = std::min<int>(gameHearts, 2 * kMaxGameHearts);
-  for (CatCare c : {CatCare::Feed, CatCare::Clean}) care += careDone & careBit(c) ? 1 : 0;
+  for (CatCare c : {CatCare::Feed, CatCare::Clean}) care += careDone & careBit(c) ? kCareBlocks : 0;
   return steps + care >= kCatMoodBlocks;
 }
 

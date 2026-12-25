@@ -89,12 +89,12 @@ void App::playToy(const Toy& toy, uint32_t nowMs) {
   setMode(Mode::Game, nowMs);
 }
 
-// The cat's game is over, however it ended: 3 catches with a treasure give what it is worth, and use
-// it up when that is more than 0. Once a game.
+// The cat's game is over, however it ended: 3 catches give what the toy is worth, and use a
+// treasure up when that is more than 0. Once a game.
 bool App::settleGame() {
   if (!gameOn_) return false;
   gameOn_ = false;
-  if (game_.view().count < kMinCatches || gameToy_.own()) return false;
+  if (game_.view().count < kMinCatches) return false;
   const bool valid = d_.clock.valid();
   const uint8_t hearts = toys_.play(finds_, gameToy_, game_.view().kind, valid ? today() : -1,
                                     valid ? d_.clock.nowUtc() : 0, valid);
